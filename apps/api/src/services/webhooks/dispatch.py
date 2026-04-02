@@ -18,6 +18,7 @@ from sqlmodel import Session, select, col
 from src.core.events.database import engine
 from src.db.webhooks import WebhookEndpoint, WebhookDeliveryLog
 from src.services.webhooks.crypto import decrypt_secret, compute_signature
+from src.services.webhooks.events import validate_event_data
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +57,7 @@ async def dispatch_webhooks(
         webhook_ids: If provided, only deliver to these specific endpoints
                      (used by the test/ping feature).
     """
+    validate_event_data(event_name, data)
     asyncio.create_task(
         _deliver_webhooks(event_name, org_id, data, webhook_ids)
     )
